@@ -147,6 +147,31 @@ body.gb .ig #gbt .tk{left:51.08%}
 .ig .dev{position:relative;z-index:0}
 body{--fw:min(100vw,62.5vh);--fw:min(100vw,62.5dvh);flex-direction:column;justify-content:flex-start;padding-top:calc(var(--fw)*.32 + 1vh);overflow:hidden}
 .ig{width:var(--fw)!important}
+#stRes{z-index:41}#stFin{z-index:38}
+#stRes .lbp,#stFin .lbp{width:80%;padding:10px 14px}
+#stRes .rk{font:500 34px/1 PixelF,monospace;margin:2px 0 6px;-webkit-text-stroke:1px #1b1b1b;text-shadow:0 3px 0 #1b1b1b;animation:rkIn .5s cubic-bezier(.3,1.6,.5,1) both}
+#stRes .rk small{display:block;font-size:7px;letter-spacing:.3em;color:#c9ccdb;-webkit-text-stroke:0;text-shadow:none;margin-top:3px}
+#stRes .rw,#stFin .rw{display:flex;justify-content:space-between;gap:8px;font:500 9.4px/1.9 PixelF,system-ui,sans-serif;color:#c9ccdb;padding:0 4px;opacity:0;animation:rwIn .3s ease-out both}
+#stRes .rw b,#stFin .rw b{font-weight:500;color:#fff}
+#stRes .rw.tot,#stFin .rw.fs{border-top:1px solid rgba(255,255,255,.15);margin-top:3px;padding-top:2px;color:#FFE45C}
+#stRes .rw.tot b{color:#FFE45C}
+#stFin .rw.fs{font-size:12px}#stFin .rw.fs b{color:#FFE45C}
+#stRes .nx{margin-top:7px;font:500 7.5px/1 PixelF,monospace;color:#F06FA6;letter-spacing:.2em;animation:rwIn .3s 1.3s both,blk 1s 1.6s infinite}
+#stFin .ncb{display:inline-block;margin:5px 0 2px;padding:3px 8px;border-radius:4px;background:#7CE07C;color:#14101f;font:500 8px/1 PixelF,monospace;letter-spacing:.1em;animation:rkIn .5s 1s cubic-bezier(.3,1.6,.5,1) both}
+#stFin .rks{display:flex;justify-content:center;gap:12px;margin:7px 0 4px;font:500 9px/1 PixelF,monospace;color:#c9ccdb;animation:rwIn .3s 1.1s both}
+#stFin .rks b{font-weight:500;font-size:12px}
+#finMsg{min-height:11px;font:500 7.8px/1.4 PixelF,monospace;color:#F06FA6;margin:2px 0 6px}
+#stFin .bt{display:flex;justify-content:center}
+@keyframes rwIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes rkIn{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:none}}
+@keyframes blk{50%{opacity:.35}}
+#lbTab{display:flex;justify-content:center;gap:4px;margin:0 0 4px}
+#lb .lbp #lbTab button{margin:0;padding:3px 9px;font-size:7.6px}
+#lb .lbp #lbTab button.on{background:#E7893A;color:#14101f}
+#lbSt{display:none;font:500 7px/1 PixelF,monospace;color:#c9ccdb;letter-spacing:.1em;margin:0 0 5px}
+#lb.st #lbSt{display:block}#lb.st #lbDay,#lb.st #lbDots{display:none!important}
+#lbList .nc{font-style:normal;font-size:6px;line-height:1;color:#14101f;background:#7CE07C;border-radius:3px;padding:1px 3px;margin-left:4px;vertical-align:1px}
+#lbList .s em{font-style:normal;color:#8d91a8;font-size:7px;margin-left:5px}
 </style><style>
 #end #nrt{display:none}
 #end>*{flex-shrink:0}
@@ -826,7 +851,7 @@ dlg.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('b
 })();
 </script><script>
 (function(){
-const SB='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores_override',KEY='sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY',H={apikey:KEY};
+const SB='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores_override',KEY='sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY',H={apikey:KEY},SBS=SB.replace('scores_override','scores_story');
 const $q=q=>document.querySelector(q),E=$q('#end'),SEL=$q('#sel'),host=E.parentElement;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').replace(/\s+/g,' ').trim().slice(0,12);
@@ -835,9 +860,15 @@ const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DE
 function dayLbl(o){const d=new Date(day0()+o*DAY);return (o===0?'TODAY':o===-1?'YESTERDAY':WD[d.getUTCDay()])+' \u00b7 '+d.getUTCDate()+' '+MON[d.getUTCMonth()]}
 async function top10(o){o=o|0;const a=day0()+o*DAY-TZ,b=a+DAY;const r=await fetch(SB+'?select=name,score,created_at&created_at=gte.'+encodeURIComponent(new Date(a).toISOString())+'&created_at=lt.'+encodeURIComponent(new Date(b).toISOString())+'&order=score.desc,created_at.asc&limit=500',{headers:H,cache:'no-store'});if(!r.ok)throw new Error(r.status);const rows=await r.json(),seen=new Set(),out=[];for(const x of rows){const n=clean(x.name)||'???';if(seen.has(n))continue;seen.add(n);out.push({name:n,score:x.score|0,created_at:x.created_at||''});if(out.length===10)break}return out}
 async function send(name,score){const r=await fetch(SB,{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},H),body:JSON.stringify({name,score,poton:(typeof ch==='number'?ch:0)})});if(!r.ok)throw new Error(r.status)}
+/* story top 10: all-time, best per tag, tie = faster clear */
+let lbM='a',pendS=null;const fmtS=s=>{s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+const betterS=(a,b)=>(a.score|0)>(b.score|0)||((a.score|0)===(b.score|0)&&(a.clear_s|0)<(b.clear_s|0));
+async function top10S(){const r=await fetch(SBS+'?select=name,score,clear_s,cont,created_at&order=score.desc,clear_s.asc,created_at.asc&limit=300',{headers:H,cache:'no-store'});if(!r.ok)throw new Error(r.status);const rows=await r.json(),seen=new Set(),out=[];for(const x of rows){const n=clean(x.name)||'???';if(seen.has(n))continue;seen.add(n);out.push({name:n,score:x.score|0,clear_s:x.clear_s|0,cont:x.cont|0,created_at:x.created_at||''});if(out.length===10)break}return out}
+async function sendS(name,e){const r=await fetch(SBS,{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},H),body:JSON.stringify({name,score:e.score|0,poton:e.poton|0,clear_s:e.clear_s|0,cont:e.cont|0})});if(!r.ok)throw new Error(r.status)}
+const fm=t=>{const el=document.getElementById('finMsg');if(el)el.textContent=t};
 const btn=document.createElement('button');btn.id='lbBtn';btn.textContent='TOP 10';btn.hidden=true;host.appendChild(btn);
 const tgB=document.createElement('button');tgB.id='tagBtn';tgB.hidden=true;host.appendChild(tgB);
-const lb=document.createElement('div');lb.className='lbov';lb.id='lb';lb.hidden=true;lb.innerHTML='<div class="lbp"><h3>TOP 10</h3><div id="lbDay"><button class="n" id="lbPrev" aria-label="Previous day"><i></i></button><span id="lbDl"></span><button class="n" id="lbNext" aria-label="Next day"><i></i></button></div><div id="lbDots"></div><div id="lbKick" hidden></div><ol id="lbList"></ol><button class="n" id="lbX">CLOSE</button></div>';host.appendChild(lb);
+const lb=document.createElement('div');lb.className='lbov';lb.id='lb';lb.hidden=true;lb.innerHTML='<div class="lbp"><h3>TOP 10</h3><div id="lbTab"><button class="n" data-m="a">ARCADE</button><button class="n" data-m="s">STORY</button></div><div id="lbSt">STAGE 1 CLEARS \u00b7 ALL TIME</div><div id="lbDay"><button class="n" id="lbPrev" aria-label="Previous day"><i></i></button><span id="lbDl"></span><button class="n" id="lbNext" aria-label="Next day"><i></i></button></div><div id="lbDots"></div><div id="lbKick" hidden></div><ol id="lbList"></ol><button class="n" id="lbX">CLOSE</button></div>';host.appendChild(lb);
 const nm=document.createElement('div');nm.className='lbov';nm.id='nm';nm.hidden=true;nm.innerHTML='<div class="lbp"><h3>TOP 10 SCORE!</h3><div class="sub" id="nmSc"></div><div id="nmWho"></div><input id="nmIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="nmMsg"></div><button id="nmOk">SUBMIT</button><button class="n" id="nmNo">SKIP</button></div>';host.appendChild(nm);
 const fr=document.createElement('div');fr.className='lbov';fr.id='fr';fr.hidden=true;fr.innerHTML='<div class="lbp" id="frA"><h3>WHAT\'S YOUR TAG?</h3><div class="sub">IT SHOWS IN GAME AND ON THE TOP 10</div><input id="frIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="frMsg"></div><button id="frOk">LET\'S GO</button><button class="n" id="frNo" hidden>CANCEL</button><button id="frRst" hidden>RESET MY BEST SCORE</button></div><div class="lbp" id="frB" hidden><div class="sub" style="margin:0 0 1cqw">WELCOME TO THE GENG,</div><div id="frName"></div></div>';host.appendChild(fr);
 try{window.__tag=(localStorage.getItem('poton_tag')||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').trim().slice(0,12)}catch(_){window.__tag=''}
@@ -846,19 +877,21 @@ el.addEventListener('input',()=>{const p=el.selectionStart,v=clean(el.value.repl
 [lb,nm,btn,fr,tgB].forEach(el=>{el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation())});
 const tap=()=>{try{AU.tap()}catch(_){}};
 function render(list,me){const ol=$q('#lbList');if(!list.length){ol.innerHTML='<li><span class="em" style="grid-column:1/-1">NO SCORES YET. BE THE FIRST!</span></li>';return}
- let hit=false;ol.innerHTML=list.map((r,i)=>{const m=!hit&&me&&r.name===me.name;if(m)hit=true;return '<li'+(m?' class="me"':'')+'><span class="r">'+(i+1)+'.</span><span class="n">'+esc(clean(r.name)||'???')+'</span><span class="s">'+(r.score|0)+'</span></li>'}).join('');const mr=ol.querySelector('.me');if(mr)try{mr.scrollIntoView({block:'nearest'})}catch(_){}}
+ let hit=false;ol.innerHTML=list.map((r,i)=>{const m=!hit&&me&&r.name===me.name;if(m)hit=true;return row(r,i,m)}).join('');const mr=ol.querySelector('.me');if(mr)try{mr.scrollIntoView({block:'nearest'})}catch(_){}}
 let lbO=0,lbReq=0;function dayUI(){const m=minOff();$q('#lbDl').textContent=dayLbl(lbO);$q('#lbPrev').disabled=lbO<=m;$q('#lbNext').disabled=lbO>=0;const n=-m+1,D=$q('#lbDots');if(n>1&&n<=16){D.hidden=false;let h='';for(let i=m;i<=0;i++)h+='<b'+(i===lbO?' class="on"':'')+'></b>';D.innerHTML=h}else D.hidden=true}
-async function showDay(o){const m=minOff();o=Math.max(m,Math.min(0,o));if(o===lbO&&arguments[1]!==true)return;lbO=o;dayUI();$q('#lbKick').hidden=true;const ol=$q('#lbList'),q=++lbReq;ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LOADING...</span></li>';try{const L=await top10(lbO);if(q===lbReq)render(L,window.__tag?{name:window.__tag}:null)}catch(e){if(q===lbReq)ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LEADERBOARD OFFLINE</span></li>'}}
-async function openLB(me,kick){tap();lb.hidden=false;lbO=0;dayUI();const K=$q('#lbKick');if(kick&&me){const kn=clean(kick.name)||'???';K.innerHTML=kn===me.name?'YOU KICKED YOUR OLD SCORE <span>('+(kick.score|0)+')</span> OUT!':'YOU KICKED <b>'+esc(kn)+'</b> <span>('+(kick.score|0)+')</span> OUT OF TODAY\'S TOP 10!';K.hidden=false}else K.hidden=true;const ol=$q('#lbList');if(!me)ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LOADING...</span></li>';try{render(await top10(0),me||(window.__tag?{name:window.__tag}:null))}catch(e){ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LEADERBOARD OFFLINE</span></li>'}}
+function setM(m){lbM=m==='s'?'s':'a';lb.classList.toggle('st',lbM==='s');lb.querySelectorAll('#lbTab button').forEach(b=>b.classList.toggle('on',b.dataset.m===lbM))}
+async function loadS(me){const ol=$q('#lbList'),q=++lbReq;$q('#lbKick').hidden=true;ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LOADING...</span></li>';try{const L=await top10S();if(q===lbReq)render(L,me||(window.__tag?{name:window.__tag}:null))}catch(e){if(q===lbReq)ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LEADERBOARD OFFLINE</span></li>'}}
+async function showDay(o){if(lbM==='s')return;const m=minOff();o=Math.max(m,Math.min(0,o));if(o===lbO&&arguments[1]!==true)return;lbO=o;dayUI();$q('#lbKick').hidden=true;const ol=$q('#lbList'),q=++lbReq;ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LOADING...</span></li>';try{const L=await top10(lbO);if(q===lbReq)render(L,window.__tag?{name:window.__tag}:null)}catch(e){if(q===lbReq)ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LEADERBOARD OFFLINE</span></li>'}}
+async function openLB(me,kick,mode){tap();setM(mode);lb.hidden=false;lbO=0;dayUI();if(lbM==='s'){loadS(me);return}const K=$q('#lbKick');if(kick&&me){const kn=clean(kick.name)||'???';K.innerHTML=kn===me.name?'YOU KICKED YOUR OLD SCORE <span>('+(kick.score|0)+')</span> OUT!':'YOU KICKED <b>'+esc(kn)+'</b> <span>('+(kick.score|0)+')</span> OUT OF TODAY\'S TOP 10!';K.hidden=false}else K.hidden=true;const ol=$q('#lbList');if(!me)ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LOADING...</span></li>';try{render(await top10(0),me||(window.__tag?{name:window.__tag}:null))}catch(e){ol.innerHTML='<li><span class="em" style="grid-column:1/-1">LEADERBOARD OFFLINE</span></li>'}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const row=(r,i,me)=>'<li'+(me?' class="me"':'')+'><span class="r">'+(i+1)+'.</span><span>'+esc(r.name)+'</span><span class="s">'+(r.score|0)+'</span></li>';
-async function climb(old,me){tap();lb.hidden=false;lbO=0;dayUI();const ol=$q('#lbList'),K=$q('#lbKick');
- const prev=old.findIndex(r=>r.name===me.name);const nl=old.filter(r=>r.name!==me.name).concat([{name:me.name,score:me.score,created_at:'~'}]);nl.sort((a,b)=>(b.score-a.score)||(a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0));const to=nl.findIndex(r=>r.name===me.name);
+const row=(r,i,me)=>{const st=lbM==='s';return '<li'+(me?' class="me"':'')+'><span class="r">'+(i+1)+'.</span><span class="n">'+esc(clean(r.name)||'???')+(st&&!(r.cont|0)?'<i class="nc">NC</i>':'')+'</span><span class="s">'+(r.score|0)+(st?'<em>'+fmtS(r.clear_s)+'</em>':'')+'</span></li>'};
+async function climb(old,me,mode){tap();setM(mode);lb.hidden=false;lbO=0;dayUI();const st=lbM==='s';const ol=$q('#lbList'),K=$q('#lbKick');
+ const prev=old.findIndex(r=>r.name===me.name);const nl=old.filter(r=>r.name!==me.name).concat([Object.assign({},me,{created_at:'~'})]);nl.sort((a,b)=>(b.score-a.score)||(st?(a.clear_s|0)-(b.clear_s|0):0)||(a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0));const to=nl.findIndex(r=>r.name===me.name);
  const kicked=prev<0&&old.length>=10?old[9]:null;
- if(kicked){K.innerHTML='YOU KICKED <b>'+esc(kicked.name)+'</b> <span>('+(kicked.score|0)+')</span> OUT OF TODAY\'S TOP 10!';K.hidden=false}
+ if(kicked){K.innerHTML='YOU KICKED <b>'+esc(kicked.name)+'</b> <span>('+(kicked.score|0)+')</span> OUT OF '+(st?'THE STORY':'TODAY\'S')+' TOP 10!';K.hidden=false}
  else if(prev>=0&&to<prev){K.innerHTML='YOU CLIMBED FROM <b>#'+(prev+1)+'</b> TO <b>#'+(to+1)+'</b>!';K.hidden=false}
  else if(prev<0){K.innerHTML='YOU\'RE IN AT <b>#'+(to+1)+'</b>!';K.hidden=false}else K.hidden=true;
- const start=old.slice();let pos;if(prev>=0){start[prev]={name:me.name,score:me.score};pos=prev}else{start.push({name:me.name,score:me.score});pos=start.length-1}
+ const start=old.slice();let pos;if(prev>=0){start[prev]=me;pos=prev}else{start.push(me);pos=start.length-1}
  ol.innerHTML=start.map((r,i)=>row(r,i,i===pos)).join('');let mine=ol.children[pos];try{mine.scrollIntoView({block:'nearest'})}catch(_){}
  await wait(650);
  while(pos>to&&!lb.hidden){const a=ol.children[pos],b=ol.children[pos-1],ra=a.getBoundingClientRect().top,rb=b.getBoundingClientRect().top;ol.insertBefore(a,b);const na=a.getBoundingClientRect().top,nb=b.getBoundingClientRect().top;
@@ -869,17 +902,30 @@ async function climb(old,me){tap();lb.hidden=false;lbO=0;dayUI();const ol=$q('#l
   await wait(320)}
  if(kicked){const k=ol.querySelector('li.out');if(k)k.remove()}
  try{AU.sfx('record')}catch(_){}}
-btn.addEventListener('click',()=>openLB());
+btn.addEventListener('click',()=>openLB(null,null,window.__story?'s':'a'));
+lb.querySelector('#lbTab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===lbM)return;tap();setM(b.dataset.m);if(lbM==='s')loadS();else{lbO=1;showDay(0)}});
+/* story clear: send to the story board and show where it landed */
+async function showS(old,me){const prev=old.find(r=>r.name===me.name);
+ if(prev&&!betterS(me,prev)){await openLB(null,null,'s');const K=$q('#lbKick');K.innerHTML='YOUR BEST <span>('+(prev.score|0)+')</span> STAYS ON THE BOARD!';K.hidden=false;return}
+ const nl=old.filter(r=>r.name!==me.name).concat([me]).sort((a,b)=>betterS(a,b)?-1:betterS(b,a)?1:0);
+ if(nl.indexOf(me)>=10){await openLB(null,null,'s');const K=$q('#lbKick');K.innerHTML='NOT IN THE TOP 10 YET. BEAT <b>'+(old[9].score|0)+'</b>!';K.hidden=false;return}
+ climb(old,me,'s')}
+function nmStory(e,fail){pendS=e;pend=null;const tg=window.__tag;nm.querySelector('h3').textContent='STORY CLEAR!';$q('#nmSc').textContent=tg?'':'SCORE: '+e.score;$q('#nmWho').innerHTML=tg?'<span class="nmN">'+esc(tg)+'</span><span class="nmS">'+e.score+'</span>':'';inp.hidden=!!tg;inp.value='';$q('#nmMsg').textContent=fail?"COULDN'T SEND. TAP SUBMIT TO RETRY":'';nm.hidden=false}
+window.__lbStory=async function(e){const pr=top10S().catch(()=>null),tg=window.__tag;window.__oldS=null;
+ if(!tg){window.__oldS=await pr;fm('');nmStory(e);return}
+ fm('SENDING...');try{await sendS(tg,e);fm('SAVED TO STORY TOP 10');showS((await pr)||[],Object.assign({name:tg},e))}catch(_){window.__oldS=await pr;fm("COULDN'T SEND");nmStory(e,1)}};
+window.__lbOpen=m=>openLB(null,null,m);
 $q('#lbX').addEventListener('click',()=>{tap();lb.hidden=true});
 $q('#lbPrev').addEventListener('click',()=>{tap();showDay(lbO-1)});$q('#lbNext').addEventListener('click',()=>{tap();showDay(lbO+1)});
-{let sx=null,sy=0;const P=lb.querySelector('.lbp');P.addEventListener('touchstart',e=>{const q=__lp(e.touches[0].clientX,e.touches[0].clientY);sx=q.x;sy=q.y},{passive:true});P.addEventListener('touchend',e=>{if(sx==null)return;const q=__lp(e.changedTouches[0].clientX,e.changedTouches[0].clientY),dx=q.x-sx,dy=q.y-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)showDay(lbO+(dx<0?1:-1))},{passive:true})}
+{let sx=null,sy=0;const P=lb.querySelector('.lbp');P.addEventListener('touchstart',e=>{const q=__lp(e.touches[0].clientX,e.touches[0].clientY);sx=q.x;sy=q.y},{passive:true});P.addEventListener('touchend',e=>{if(sx==null||lbM==='s'){sx=null;return}const q=__lp(e.changedTouches[0].clientX,e.changedTouches[0].clientY),dx=q.x-sx,dy=q.y-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)showDay(lbO+(dx<0?1:-1))},{passive:true})}
 let pend=null;
-$q('#nmNo').addEventListener('click',()=>{tap();nm.hidden=true;pend=null});
-$q('#nmOk').addEventListener('click',async()=>{const name=window.__tag||clean(inp.value);const m=$q('#nmMsg');if(!name){m.textContent='ENTER A TAG FIRST';return}if(!pend)return;const b=$q('#nmOk');b.disabled=true;m.textContent='SENDING...';if(!window.__tag){window.__tag=name;try{localStorage.setItem('poton_tag',name)}catch(_){}}
+$q('#nmNo').addEventListener('click',()=>{tap();nm.hidden=true;pend=null;if(pendS){pendS=null;fm('NOT SUBMITTED')}});
+$q('#nmOk').addEventListener('click',async()=>{const name=window.__tag||clean(inp.value);const m=$q('#nmMsg');if(!name){m.textContent='ENTER A TAG FIRST';return}if(!pend&&!pendS)return;const b=$q('#nmOk');b.disabled=true;m.textContent='SENDING...';if(!window.__tag){window.__tag=name;try{localStorage.setItem('poton_tag',name)}catch(_){}}
+ if(pendS){const e=pendS;try{await sendS(name,e);pendS=null;nm.hidden=true;b.disabled=false;m.textContent='';fm('SAVED TO STORY TOP 10');showS(window.__oldS||[],Object.assign({name},e))}catch(_){b.disabled=false;m.textContent="COULDN'T SEND. TRY AGAIN"}return}
  try{await send(name,pend);const me={name,score:pend};pend=null;nm.hidden=true;b.disabled=false;m.textContent='';climb(window.__old||[],me)}catch(e){b.disabled=false;m.textContent="COULDN'T SEND. TRY AGAIN"}});
 // after game over: check if score makes the top 10
 let watch=0;
-window.__lbCheck=function(sc){clearInterval(watch);nm.hidden=true;lb.hidden=true;pend=null;if(!(sc>0))return;const rec=E.classList.contains('rec');const pr=top10(0).catch(()=>null);let t0=0;
+window.__lbCheck=function(sc){clearInterval(watch);nm.hidden=true;lb.hidden=true;pend=null;pendS=null;nm.querySelector('h3').textContent='TOP 10 SCORE!';if(!(sc>0))return;const rec=E.classList.contains('rec');const pr=top10(0).catch(()=>null);let t0=0;
  watch=setInterval(async()=>{if(E.hidden){clearInterval(watch);return}if(E.classList.contains('wait')){t0=0;return}if(!t0)t0=performance.now();if(performance.now()-t0<(rec?2100:700))return;clearInterval(watch);
   const list=await pr;if(!list||E.hidden)return;const tg0=window.__tag,mo=tg0?list.find(r=>r.name===tg0):null;if(mo?sc>mo.score:(list.length<10||sc>(list[9].score|0))){let fl=false;window.__old=list;if(tg0){const name=tg0;try{await send(name,sc);if(!E.hidden)climb(list,{name,score:sc});return}catch(e){fl=true}}pend=sc;const tg=window.__tag;$q('#nmSc').textContent=tg?'':'SCORE: '+sc;$q('#nmWho').innerHTML=tg?'<span class="nmN">'+esc(tg)+'</span><span class="nmS">'+sc+'</span>':'';inp.hidden=!!tg;inp.value='';$q('#nmMsg').textContent=fl?"COULDN'T SEND. TAP SUBMIT TO RETRY":'';nm.hidden=false;try{AU.sfx('record')}catch(_){}}},120)};
 const MO=$q('#mont');const montUp=()=>window.__montOn||(MO&&!MO.hidden&&getComputedStyle(MO).display!=='none'&&getComputedStyle(MO).visibility!=='hidden'&&+getComputedStyle(MO).opacity>0);
@@ -890,8 +936,8 @@ $q('#frNo').addEventListener('click',()=>{tap();fr.hidden=true});
 $q('#frRst').addEventListener('click',()=>{const b=$q('#frRst');tap();if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='TAP AGAIN TO RESET';return}best=0;try{localStorage.removeItem('poton_best')}catch(_){}const bs=$q('#bestsel');if(bs)bs.textContent='Best score: 0';b.textContent='BEST SCORE RESET';b.dataset.c='2';try{AU.sfx('cone')}catch(_){}setTimeout(()=>{b.hidden=true},900)});
 $q('#frOk').addEventListener('click',()=>{const v=clean($q('#frIn').value);if(!v){$q('#frMsg').textContent='ENTER A TAG FIRST';return}window.__tag=v;try{localStorage.setItem('poton_tag',v)}catch(_){}$q('#frA').hidden=true;$q('#frName').textContent=v+'!';$q('#frB').hidden=false;window.__frT=performance.now();try{AU.sfx('record')}catch(_){}setTimeout(()=>{fr.hidden=true;frDone=true},2300)});
 fr.addEventListener('click',e=>{if(!$q('#frB').hidden&&performance.now()-(window.__frT||0)>400){fr.hidden=true;frDone=true}});
-setInterval(()=>{if(!frDone&&!window.__locked&&!window.__tag&&fr.hidden&&typeof state!=='undefined'&&state==='select'&&!SEL.hidden&&!montUp())openFr(false)},250);
-setInterval(()=>{const show=(typeof state!=='undefined')&&!montUp()&&((state==='select'&&!SEL.hidden)||(!E.hidden&&!E.classList.contains('wait')))&&lb.hidden&&nm.hidden&&fr.hidden&&!window.__locked;btn.hidden=!show;tgB.hidden=!(show&&state==='select'&&!SEL.hidden);if(!tgB.hidden){const v=window.__tag?window.__tag:'SET TAG';if(tgB.textContent!==v)tgB.textContent=v}if(E.hidden&&(state!=='select')){if(!nm.hidden)nm.hidden=true;if(!lb.hidden)lb.hidden=true}},200);
+setInterval(()=>{if(!frDone&&!window.__locked&&!window.__finUp&&!window.__tag&&fr.hidden&&typeof state!=='undefined'&&state==='select'&&!SEL.hidden&&!montUp())openFr(false)},250);
+setInterval(()=>{const show=(typeof state!=='undefined')&&!montUp()&&((state==='select'&&!SEL.hidden)||(!E.hidden&&!E.classList.contains('wait')))&&lb.hidden&&nm.hidden&&fr.hidden&&!window.__locked&&!window.__finUp;btn.hidden=!show;tgB.hidden=!(show&&state==='select'&&!SEL.hidden);if(!tgB.hidden){const v=window.__tag?window.__tag:'SET TAG';if(tgB.textContent!==v)tgB.textContent=v}if(E.hidden&&(state!=='select')){if(!nm.hidden)nm.hidden=true;if(!lb.hidden)lb.hidden=true}},200);
 })();
 </script><script>
 (function(){const E=document.getElementById('end'),R=document.documentElement;setInterval(()=>{const on=E&&!E.hidden&&!E.classList.contains('wait');if(R.classList.contains('fbBlink')!==on)R.classList.toggle('fbBlink',on)},200)})();
@@ -1130,7 +1176,7 @@ function paint(px,py){const b=BB;b.hits++;{const c=px-BX0;for(let i=Math.max(0,M
  for(let i=0;i<5;i++)b.sp.push({x:px+R(-6,6),y:py+R(-5,5),r:R(.6,2.2),c:b.tag?(Math.random()<.5?b.tag.col:b.tag.col2):'#fff'});
  if(b.sp.length>260)b.sp.splice(0,b.sp.length-260);
  if(prog()>=.97)finishTag(1)}
-function finishTag(full){const b=BB;if(b.st!==1)return;b.st=2;if(full)b.done=1;window.__bbLock=0;
+function finishTag(full){const b=BB;if(b.st!==1)return;b.st=2;if(full)b.done=1;try{window.__bbEv&&window.__bbEv(full)}catch(_){}window.__bbLock=0;
  const pr=full?1:prog(),bon=Math.round(BONUS*pr);cur+=bon;bossAt+=b.tm;
  const cx=b.x+BW/2,cy=b.y+(BY0+BY1)/2;
  {const W2=['ALL CITY','FRESH PIECE','STREET KING','CLEAN BURNER','HEAVEN SPOT'],lb=full?W2[Math.random()*W2.length|0]+'!':'UNFINISHED';window.__bbMsg={s:lb,s2:bon>0?'+'+bon:'',c:full?'#F7B500':'#FF6B6B',t:150,m:150}}
@@ -1336,7 +1382,7 @@ M.innerHTML='<div class="pg" data-p="0"><div class="t1">POTON<br>OVERRIDE</div><
  '<div class="pg" data-p="1" hidden><div class="t1" style="font-size:20px">STORY MODE</div><div class="t2" style="margin-bottom:12px">&nbsp;</div><button class="mb" data-a="new">NEW GAME</button><button class="mb" data-a="cont">CONTINUE</button><div class="sm" id="contInfo"></div><button class="bk" data-a="back">◀ BACK</button></div>';
 wrap.appendChild(M);
 const goB=document.getElementById('go');function skin(){try{const bi=getComputedStyle(goB).backgroundImage;if(bi&&bi!=='none')M.querySelectorAll('.mb').forEach(b=>b.style.backgroundImage=bi)}catch(_){}}
-function page(n){M.querySelectorAll('.pg').forEach(p=>p.hidden=p.dataset.p!=String(n));if(n===1){const S=load(),c=M.querySelector('[data-a="cont"]');c.disabled=!S;document.getElementById('contInfo').textContent=S?(S.pend>=STAGES?'STAGE 1 CLEAR':'STAGE 1.'+Math.min(STAGES,S.stage))+'  ·  SCORE '+(S.score||0):'NO SAVE YET'}}
+function page(n){M.querySelectorAll('.pg').forEach(p=>p.hidden=p.dataset.p!=String(n));if(n===1){const S=load(),c=M.querySelector('[data-a="cont"]');c.disabled=!S;document.getElementById('contInfo').textContent=S?(S.pend>=STAGES?'STAGE 1 CLEAR':'STAGE 1.'+Math.min(STAGES,S.stage))+'  ·  SCORE '+(S.score||0)+(S.cn?'  ·  CONTINUE \u00d7'+S.cn:''):'NO SAVE YET'}}
 function showModes(){window.__story=0;M.hidden=false;page(0);skin()}
 window.__showModes=showModes;
 M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{AU.sfx('tap')}catch(_){}const a=b.dataset.a;
@@ -1345,19 +1391,57 @@ M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;t
  else if(a==='new'){window.__story=1;window.__stNew=1;M.hidden=true;try{localStorage.removeItem(SK)}catch(_){}}
  else if(a==='cont'){const S=load();if(!S)return;window.__story=1;window.__stNew=0;M.hidden=true;try{ch=S.ch|0}catch(_){}
   const go=()=>{$('#sel').hidden=true;startGame(0)};
-  if(S.pend){const n=S.pend;if(n>=STAGES)play(n,()=>{try{localStorage.removeItem(SK)}catch(_){}showSelect();showModes()});else{S.pend=0;save(S);go();play(n)}}else go()}});
+  if(S.pend){const n=S.pend;if(n>=STAGES)res(n,0,()=>play(n,fin));else res(n,0,()=>{const S2=load()||S;S2.pend=0;S2.att=0;save(S2);go();play(n)})}else go()}});
 /* back-to-menu on character select */
 const sel=document.getElementById('sel');if(sel){const mb=document.createElement('button');mb.id='selMenu';mb.type='button';mb.textContent='◀ MENU';mb.addEventListener('click',e=>{e.stopPropagation();try{AU.sfx('tap')}catch(_){}showModes()});sel.appendChild(mb)}
+/* ===== story scoring ===== */
+const PAR=180,CLR=[500,750,1000],RC={S:'#FFE45C',A:'#7CE07C',B:'#5EC8FF',C:'#c9ccdb'};
+let CK=0,HIT=0,BBS=0,BBF=0,PL=3;
+window.__bbEv=f=>{if(!window.__story)return;BBS++;if(f)BBF++};
+const fmt=s=>{s=Math.max(0,Math.round(s));return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+function calc(st,n){const b={clr:CLR[n-1]||500,nh:st.nh?300:0,bb:(st.bf|0)*200,lv:(st.lv|0)*100,tm:Math.max(0,Math.round(PAR-st.t))*5};b.sum=b.clr+b.nh+b.bb+b.lv+b.tm;
+ const p=(st.nh?2:0)+(st.t<=PAR*.6?2:st.t<=PAR?1:0)+(st.bs>0&&st.bf>=st.bs?1:0)+(st.lv>=3?1:0);b.rank=p>=5?'S':p>=3?'A':p>=1?'B':'C';return b}
+window.__stCalc=calc;
+const host=$('#end').parentElement,RS=document.createElement('div'),FN=document.createElement('div');
+RS.className=FN.className='lbov';RS.id='stRes';FN.id='stFin';RS.hidden=FN.hidden=true;host.appendChild(RS);host.appendChild(FN);
+[RS,FN].forEach(el=>{el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation())});
+const rw=(k,v,d,c)=>'<div class="rw'+(c?' '+c:'')+'" style="animation-delay:'+d+'ms"><span>'+k+'</span><b>'+v+'</b></div>';
+let rsDone=null,rsT=0;
+function rsGo(){if(RS.hidden||performance.now()-rsT<900)return;RS.hidden=true;window.__stPause=0;try{AU.sfx('tap')}catch(_){}const f=rsDone;rsDone=null;f&&f()}
+RS.addEventListener('pointerdown',e=>{e.preventDefault();rsGo()});
+addEventListener('keydown',e=>{if(!RS.hidden&&(e.key==='Enter'||e.key===' '||e.key==='ArrowRight')){e.preventDefault();e.stopPropagation();rsGo()}},true);
+/* stage clear tally; bonus lands in the score once */
+function res(n,live,done){const S=load(),st=S&&S.st&&S.st[n-1];if(!st){done&&done();return}const b=calc(st,n);
+ if(S.pb===n){S.pb=0;if(live){cur+=b.sum;S.score=score()}else S.score=(S.score|0)+b.sum;save(S)}
+ RS.innerHTML='<div class="lbp"><h3>STAGE 1.'+Math.min(n,STAGES)+' CLEAR</h3><div class="rk" style="color:'+RC[b.rank]+'">'+b.rank+'<small>RANK</small></div>'+
+  rw('CLEAR BONUS','+'+b.clr,150)+rw('NO-HIT BOSS',st.nh?'+300':'—',300)+rw('BILLBOARD '+(st.bf|0)+'/'+(st.bs|0),b.bb?'+'+b.bb:'—',450)+rw('LIVES ×'+(st.lv|0),b.lv?'+'+b.lv:'—',600)+rw('TIME '+fmt(st.t),b.tm?'+'+b.tm:'—',750)+
+  rw('TOTAL BONUS','+'+b.sum,950,'tot')+rw('SCORE',S.score|0,1100)+'<div class="nx">TAP TO CONTINUE</div></div>';
+ rsDone=done;rsT=performance.now();RS.hidden=false;window.__stPause=1;try{AU.sfx('record')}catch(_){}}
+/* full Stage 1 clear: final score, then the story top 10 */
+function fin(){const S=load()||{};try{localStorage.removeItem(SK)}catch(_){}showSelect();showModes();
+ const cn=S.cn|0,base=S.score|0,mul=Math.pow(.8,cn),fs=Math.round(base*mul),tt=Math.round(S.tt||0),st=S.st||[];
+ const rk=[1,2,3].map(i=>{const x=st[i-1],r=x?calc(x,i).rank:'-';return '<span>1.'+i+' <b style="color:'+(RC[r]||'#888')+'">'+r+'</b></span>'}).join('');
+ FN.innerHTML='<div class="lbp"><h3>STORY CLEAR!</h3><div class="sub">STAGE 1 · TO BE CONTINUED</div>'+rw('RUN SCORE',base,150)+rw('CONTINUE ×'+cn,'×'+mul.toFixed(2),350)+rw('FINAL SCORE',fs,600,'fs')+rw('CLEAR TIME',fmt(tt),800)+
+  (cn?'':'<div class="ncb">★ NO CONTINUE ★</div>')+'<div class="rks">'+rk+'</div><div id="finMsg"></div><div class="bt"><button id="finLb">TOP 10</button><button class="n" id="finM">MENU</button></div></div>';
+ FN.hidden=false;window.__finUp=1;try{AU.sfx('record')}catch(_){}
+ FN.querySelector('#finLb').onclick=()=>{window.__lbOpen&&window.__lbOpen('s')};
+ FN.querySelector('#finM').onclick=()=>{try{AU.sfx('tap')}catch(_){}FN.hidden=true;window.__finUp=0};
+ if(S.dev)FN.querySelector('#finMsg').textContent='DEV RUN · NOT SUBMITTED';
+ else if(fs>0)setTimeout(()=>{if(!FN.hidden&&window.__lbStory)window.__lbStory({score:fs,clear_s:tt,cont:cn,poton:S.ch|0})},3800)}
+window.__stFin=fin;
 /* ===== game hooks ===== */
-const _sg=startGame;startGame=function(k){if(window.__story&&window.__stNew&&!k){window.__stNew=0;save({stage:1,ch:ch,score:0,pend:0});$('#sel').hidden=true;_sg.call(this,k);play(0);return}return _sg.apply(this,arguments)};
-const _in=init;init=function(){const r=_in.apply(this,arguments);window.__dfo=0;window.__stPause=0;if(window.__story){const S=load();if(S&&S.stage>1){bossN=Math.min(STAGES,S.stage)-1;bossAt=3000;window.__dfo=S.stage>=3?6000:4000;cur=S.score||0}}return r};
-const _eb=endBoss;endBoss=function(){const r=_eb.apply(this,arguments);if(window.__story){save({stage:bossN+1,ch:ch,score:score(),pend:bossN})}return r};
+const _sg=startGame;startGame=function(k){if(window.__story&&window.__stNew&&!k){window.__stNew=0;save({stage:1,ch:ch,score:0,pend:0,cn:0,tt:0,st:[],att:1,pb:0});$('#sel').hidden=true;_sg.call(this,k);play(0);return}
+ if(window.__story&&!k){const S=load();if(S){if(S.att===S.stage)S.cn=(S.cn|0)+1;S.att=S.stage;save(S)}}
+ return _sg.apply(this,arguments)};
+const _in=init;init=function(){const r=_in.apply(this,arguments);window.__dfo=0;window.__stPause=0;CK=0;HIT=0;BBS=0;BBF=0;PL=lives;if(window.__story){const S=load();if(S&&S.stage>1){bossN=Math.min(STAGES,S.stage)-1;bossAt=3000;window.__dfo=S.stage>=3?6000:4000;cur=S.score||0}}return r};
+const _eb=endBoss;endBoss=function(){const r=_eb.apply(this,arguments);if(window.__story){const S=load()||{},n=bossN;S.st=S.st||[];S.st[n-1]={t:CK/60,nh:!HIT,bs:BBS,bf:BBF,lv:Math.max(0,Math.min(5,lives))};S.tt=(S.tt||0)+CK/60;Object.assign(S,{stage:n+1,ch:ch,score:score(),pend:n,att:n+1,pb:n});save(S);CK=0;HIT=0;BBS=0;BBF=0}return r};
 const _st=step;step=function(){if(window.__stPause)return;
- if(window.__story&&state==='play'&&!BO&&!window.deadF){const S=load();if(S&&S.pend&&S.pend<STAGES&&window.__bbLock){}else if(S&&S.pend){const B=window.__bbState&&window.__bbState();if((S.pend>=STAGES?!(window.__evWait>0):!window.__bbLock&&!window.__chipWait)){const n=S.pend;play(n,()=>{if(n>=STAGES){try{localStorage.removeItem(SK)}catch(_){}showSelect();showModes()}else{S.pend=0;save(S)}});return}}}
+ if(window.__story&&state==='play'){CK++;if(BO&&lives<PL)HIT=1;PL=lives}
+ if(window.__story&&state==='play'&&!BO&&!window.deadF){const S=load();if(S&&S.pend&&S.pend<STAGES&&window.__bbLock){}else if(S&&S.pend){if((S.pend>=STAGES?!(window.__evWait>0):!window.__bbLock&&!window.__chipWait)){const n=S.pend;res(n,1,()=>play(n,()=>{if(n>=STAGES)fin();else{const S2=load();if(S2){S2.pend=0;save(S2)}}}));return}}}
  return _st.apply(this,arguments)};
 const _fi=finish;finish=function(){$('#end').classList.toggle('sty',!!window.__story);if(!window.__story)return _fi.apply(this,arguments);
- const sc=score(),S=load(),n=S?Math.min(STAGES,S.stage):1,ob=best,lc=window.__lbCheck;best=1e12;window.__lbCheck=null;try{_fi.apply(this,arguments)}finally{best=ob;window.__lbCheck=lc}
- const E=$('#end');E.classList.remove('rec');clearInterval(window.__cnt);$('#msg').innerHTML='STORY \u00b7 STAGE 1.'+n+'<br>Score: '+sc+'<div id="gonear">TAP CONTINUE TO RETRY STAGE 1.'+n+'</div>'};
+ const sc=score(),S=load(),n=S?Math.min(STAGES,S.stage):1,ob=best,lc=window.__lbCheck;if(S){S.tt=(S.tt||0)+CK/60;save(S)}CK=0;best=1e12;window.__lbCheck=null;try{_fi.apply(this,arguments)}finally{best=ob;window.__lbCheck=lc}
+ const E=$('#end');E.classList.remove('rec');clearInterval(window.__cnt);$('#msg').innerHTML='STORY · STAGE 1.'+n+'<br>Score: '+sc+'<div id="gonear">CONTINUE = RETRY STAGE 1.'+n+' · FINAL SCORE −20%</div>'};
 showModes();
 })();</script>
 <script id="klJs">(function(){

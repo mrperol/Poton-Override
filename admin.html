@@ -322,6 +322,7 @@ button.th{all:unset;cursor:pointer;color:inherit;font:inherit}button.th:hover,bu
       <button id="lvGo">Start live board</button></div>
     </div>
     <div id="tSc" hidden>
+    <div class="seg brd" id="brd" role="group" aria-label="Board" style="margin:0 0 12px"><span>Board</span><button type="button" class="on" data-b="a">Arcade</button><button type="button" data-b="s">Story</button></div>
     <div class="stats">
       <div class="stat"><span>Total scores</span><b id="sTot">0</b></div>
       <div class="stat"><span>Players</span><b id="sPl">0</b></div>
@@ -335,7 +336,7 @@ button.th{all:unset;cursor:pointer;color:inherit;font:inherit}button.th:hover,bu
     </div>
     <div class="card scroll" style="padding:6px 10px">
       <table>
-        <thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>#</th><th>Tag</th><th class="n"><button type="button" class="th" data-s="score">Score</button></th><th class="hide-s">Poton</th><th class="hide-s"><button type="button" class="th" data-s="new">Date</button></th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>#</th><th>Tag</th><th class="n"><button type="button" class="th" data-s="score">Score</button></th><th class="hide-s">Poton</th><th class="hide-s stc" hidden>Clear</th><th class="hide-s"><button type="button" class="th" data-s="new">Date</button></th><th></th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -377,20 +378,20 @@ const API='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PN=['Poton 01','Poton 02','Poton 03','Poton 04','Poton 05'];
-let pass='',rows=[],sel=new Set();
+let pass='',rows=[],sel=new Set(),brd='a';const FN_=k=>brd==='s'?'admin_ov_story_'+k:'admin_ov_'+k;const mss=s=>{s=s|0;return (s/60|0)+':'+String(s%60).padStart(2,'0')};
 try{pass=sessionStorage.getItem('pt_admin')||''}catch(_){}
 async function rpc(fn,body){if(fn==='admin_clicks')return null;const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_pass:pass},body||{}))});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}if(!r.ok){const m=(j&&(j.message||j.hint))||('HTTP '+r.status);throw new Error(m)}return j}
 window.__rpc=rpc;
 function fmt(d){try{return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(_){return ''}}
 let sortBy='score';const tms=r=>{const t=Date.parse(r.created_at);return isNaN(t)?0:t};
 function render(){const q=$('#q').value.trim().toUpperCase();const shown=rows.map((r,i)=>({...r,rank:i+1})).filter(r=>!q||String(r.name).toUpperCase().includes(q));if(sortBy==='new')shown.sort((a,b)=>tms(b)-tms(a));else if(sortBy==='old')shown.sort((a,b)=>tms(a)-tms(b));
- document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===sortBy));document.querySelectorAll('button.th').forEach(b=>{const on=b.dataset.s==='score'?sortBy==='score':sortBy!=='score';b.classList.toggle('on',on);b.textContent=b.dataset.s==='score'?'Score'+(on?' ▼':''):'Date'+(sortBy==='new'?' ▼':sortBy==='old'?' ▲':'')});
+ document.querySelectorAll('.tools .seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===sortBy));document.querySelectorAll('button.th').forEach(b=>{const on=b.dataset.s==='score'?sortBy==='score':sortBy!=='score';b.classList.toggle('on',on);b.textContent=b.dataset.s==='score'?'Score'+(on?' ▼':''):'Date'+(sortBy==='new'?' ▼':sortBy==='old'?' ▲':'')});
  $('#sTot').textContent=rows.length;$('#sPl').textContent=new Set(rows.map(r=>r.name)).size;$('#sTop').textContent=rows[0]?rows[0].score:0;
- $('#tb').innerHTML=shown.length?shown.map(r=>'<tr class="'+(r.rank<=10?'top':'')+'"><td><input type="checkbox" data-id="'+esc(r.id)+'"'+(sel.has(r.id)?' checked':'')+' aria-label="Select"></td><td class="rk">'+r.rank+'</td><td class="tag">'+esc(r.name)+'</td><td class="n">'+esc(r.score)+'</td><td class="hide-s">'+esc(PN[r.poton]||'')+'</td><td class="hide-s">'+esc(fmt(r.created_at))+'</td><td class="n"><button class="x" data-del="'+esc(r.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">'+(rows.length?'No tag matches that search.':'No scores yet.')+'</td></tr>';
+ $('#tb').innerHTML=shown.length?shown.map(r=>'<tr class="'+(r.rank<=10?'top':'')+'"><td><input type="checkbox" data-id="'+esc(r.id)+'"'+(sel.has(r.id)?' checked':'')+' aria-label="Select"></td><td class="rk">'+r.rank+'</td><td class="tag">'+esc(r.name)+'</td><td class="n">'+esc(r.score)+'</td><td class="hide-s">'+esc(PN[r.poton]||'')+'</td>'+(brd==='s'?'<td class="hide-s">'+esc(mss(r.clear_s))+' · '+(r.cont?esc(r.cont)+' cont':'<b style="color:var(--or)">NC</b>')+'</td>':'')+'<td class="hide-s">'+esc(fmt(r.created_at))+'</td><td class="n"><button class="x" data-del="'+esc(r.id)+'">Delete</button></td></tr>').join(''):'<tr><td colspan="8" class="empty">'+(rows.length?'No tag matches that search.':(brd==='s'?'No story clears yet.':'No scores yet.'))+'</td></tr>';
  const ids=shown.map(r=>r.id);$('#all').checked=ids.length>0&&ids.every(i=>sel.has(i));
  const b=$('#delSel');b.disabled=!sel.size;b.textContent='Delete selected ('+sel.size+')'}
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.s;render()}));document.querySelectorAll('button.th').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.s==='score'?'score':(sortBy==='new'?'old':'new');render()}));
-async function load(){$('#amsg').textContent='Loading…';try{rows=await rpc('admin_ov_list')||[];const ids=new Set(rows.map(r=>r.id));sel=new Set([...sel].filter(i=>ids.has(i)));$('#amsg').textContent='';render()}catch(e){$('#amsg').textContent='Could not load: '+e.message}}
+document.querySelectorAll('.tools .seg button').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.s;render()}));document.querySelectorAll('#brd button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.b===brd)return;brd=b.dataset.b;document.querySelectorAll('#brd button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.stc').forEach(x=>x.hidden=brd!=='s');sel.clear();rows=[];render();load()}));document.querySelectorAll('button.th').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.s==='score'?'score':(sortBy==='new'?'old':'new');render()}));
+async function load(){$('#amsg').textContent='Loading…';try{rows=await rpc(FN_('list'))||[];const ids=new Set(rows.map(r=>r.id));sel=new Set([...sel].filter(i=>ids.has(i)));$('#amsg').textContent='';render()}catch(e){$('#amsg').textContent='Could not load: '+e.message}}
 async function login(p){pass=p;$('#lmsg').textContent='Checking…';try{rows=await rpc('admin_ov_list')||[];try{sessionStorage.setItem('pt_admin',p)}catch(_){}$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Signed in';$('#lmsg').textContent='';render();loadStats()}catch(e){pass='';$('#lmsg').textContent=/password/i.test(e.message)?'Unknown admin name.':'Could not connect: '+e.message}}
 let act=null;
 function ask(title,text,okText,reset,fn){$('#dT').textContent=title;$('#dP').textContent=text;$('#dOk').textContent=okText;$('#dX').hidden=!reset;$('#dIn').value='';$('#dOk').disabled=!!reset;act=fn;$('#dlg').hidden=false;(reset?$('#dIn'):$('#dNo')).focus()}
@@ -398,7 +399,7 @@ $('#dIn').addEventListener('input',()=>{$('#dOk').disabled=$('#dIn').value.trim(
 $('#dNo').addEventListener('click',()=>{$('#dlg').hidden=true;act=null});
 $('#dOk').addEventListener('click',async()=>{const f=act;$('#dlg').hidden=true;act=null;if(f)await f()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden){$('#dlg').hidden=true;act=null}});
-async function del(ids){$('#amsg').textContent='Deleting…';try{const n=await rpc('admin_ov_delete',{p_ids:ids});ids.forEach(i=>sel.delete(i));$('#amsg').textContent='Deleted '+n+' score'+(n===1?'':'s')+'.';const m=$('#amsg').textContent;await load();$('#amsg').textContent=m}catch(e){$('#amsg').textContent='Delete failed: '+e.message}}
+async function del(ids){$('#amsg').textContent='Deleting…';try{const n=await rpc(FN_('delete'),{p_ids:ids});ids.forEach(i=>sel.delete(i));$('#amsg').textContent='Deleted '+n+' score'+(n===1?'':'s')+'.';const m=$('#amsg').textContent;await load();$('#amsg').textContent=m}catch(e){$('#amsg').textContent='Delete failed: '+e.message}}
 $('#lf').addEventListener('submit',e=>{e.preventDefault();login($('#pw').value)});
 $('#rf').addEventListener('click',load);
 $('#q').addEventListener('input',render);
@@ -406,7 +407,7 @@ $('#tb').addEventListener('change',e=>{const c=e.target.closest('input[data-id]'
 $('#all').addEventListener('change',e=>{const q=$('#q').value.trim().toUpperCase();rows.filter(r=>!q||String(r.name).toUpperCase().includes(q)).forEach(r=>e.target.checked?sel.add(r.id):sel.delete(r.id));render()});
 $('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=+b.dataset.del,r=rows.find(x=>x.id===id);if(!r)return;ask('DELETE SCORE?',r.name+' — '+r.score+' points will be removed from the leaderboard.','Delete',false,()=>del([id]))});
 $('#delSel').addEventListener('click',()=>{const ids=[...sel];if(!ids.length)return;ask('DELETE '+ids.length+' SCORES?','The selected scores will be removed from the leaderboard.','Delete',false,()=>del(ids))});
-$('#reset').addEventListener('click',()=>ask('RESET ALL SCORES?','Every score will be deleted and the Top 10 will be empty.','Reset all',true,async()=>{$('#amsg').textContent='Resetting…';try{await rpc('admin_ov_reset');sel.clear();await load();$('#amsg').textContent='Leaderboard reset.'}catch(e){$('#amsg').textContent='Reset failed: '+e.message}}));
+$('#reset').addEventListener('click',()=>ask(brd==='s'?'RESET STORY SCORES?':'RESET ARCADE SCORES?',(brd==='s'?'Every story clear':'Every arcade score')+' will be deleted and that Top 10 will be empty.','Reset all',true,async()=>{$('#amsg').textContent='Resetting…';try{await rpc(FN_('reset'));sel.clear();await load();$('#amsg').textContent='Leaderboard reset.'}catch(e){$('#amsg').textContent='Reset failed: '+e.message}}));
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));$('#tSt').hidden=b.dataset.t!=='st';$('#tSc').hidden=b.dataset.t!=='sc';$('#tLv').hidden=b.dataset.t!=='lv';$('#tLa').hidden=b.dataset.t!=='la';if(b.dataset.t==='st')loadStats();if(b.dataset.t==='la')laLoad()});
 const LATZ=8*36e5,lp2=n=>String(n).padStart(2,'0');let laCfg=null,laOff=0,laT=0;
 function laToInput(ts){const d=new Date(ts+LATZ);return d.getUTCFullYear()+'-'+lp2(d.getUTCMonth()+1)+'-'+lp2(d.getUTCDate())+'T'+lp2(d.getUTCHours())+':'+lp2(d.getUTCMinutes())}
@@ -496,7 +497,7 @@ $('#dlSum').addEventListener('click',()=>stOpen());
 $('#dlAll').addEventListener('click',async()=>{const m=$('#dmsg');m.textContent='Preparing…';try{let from=0,all=[];for(let i=0;i<200;i++){const page=await rpc('admin_ov_plays',{p_from:from})||[];all=all.concat(page);if(page.length<1000)break;from=page[page.length-1].id;m.textContent='Preparing… '+all.length+' games'}
  const R=[['Game #','Started','Ended','Tag','Poton','Score','Seconds played','Device']];all.forEach(x=>R.push([x.id,x.started,x.ended||'',x.tag||'',PNn(x.poton),x.score??'',x.secs??'',x.dev||'']));
  save('poton-all-games-'+stamp()+'.csv',csv(R));m.textContent=all.length+' games downloaded.'}catch(e){m.textContent=/admin_plays|function|404|schema cache/i.test(e.message)?'Run the new SQL (admin_plays) in Supabase first.':'Download failed: '+e.message}});
-$('#dlSc').addEventListener('click',async()=>{const m=$('#dmsg');m.textContent='Preparing…';try{const list=await rpc('admin_ov_list')||[];const R=[['Rank','Tag','Score','Poton','Date']];list.forEach((x,i)=>R.push([i+1,x.name,x.score,PNn(x.poton),x.created_at?new Date(x.created_at).toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur'}):'']));save('poton-scores-'+stamp()+'.csv',csv(R));m.textContent=list.length+' scores downloaded.'}catch(e){m.textContent='Download failed: '+e.message}});
+$('#dlSc').addEventListener('click',async()=>{const m=$('#dmsg');m.textContent='Preparing…';try{const list=await rpc(FN_('list'))||[];const st=brd==='s';const R=[st?['Rank','Tag','Score','Poton','Clear time','Continues','Date']:['Rank','Tag','Score','Poton','Date']];list.forEach((x,i)=>R.push([i+1,x.name,x.score,PNn(x.poton)].concat(st?[mss(x.clear_s),x.cont|0]:[],[x.created_at?new Date(x.created_at).toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur'}):''])));save((st?'poton-story-':'poton-scores-')+stamp()+'.csv',csv(R));m.textContent=list.length+' scores downloaded.'}catch(e){m.textContent='Download failed: '+e.message}});
 
 // ===== funder clicks =====
 async function loadClicks(){try{const d=await rpc('admin_clicks');const t=(d&&d.totals)||[];$('#fcB').innerHTML=t.length?t.map(x=>'<tr><td>'+esc(x.sponsor)+'</td><td class="n">'+(x.opens|0)+'</td><td class="n">'+(x.visits|0)+'</td><td class="n">'+(x.devices|0)+'</td></tr>').join(''):'<tr><td colspan="4" class="none">No clicks yet.</td></tr>'}catch(e){$('#fcB').innerHTML='<tr><td colspan="5" class="none">'+(/admin_clicks|schema cache|404/i.test(e.message)?'Run funder_clicks.sql in Supabase first.':'Could not load: '+esc(e.message))+'</td></tr>'}}
