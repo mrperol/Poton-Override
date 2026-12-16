@@ -888,7 +888,7 @@ async function sendS(name,e){const r=await fetch(SBS,{method:'POST',headers:Obje
 const fm=t=>{const el=document.getElementById('finMsg');if(el)el.textContent=t};
 const btn=document.createElement('button');btn.id='lbBtn';btn.textContent='TOP 10';btn.hidden=true;host.appendChild(btn);
 const tgB=document.createElement('button');tgB.id='tagBtn';tgB.hidden=true;host.appendChild(tgB);
-const lb=document.createElement('div');lb.className='lbov';lb.id='lb';lb.hidden=true;lb.innerHTML='<div class="lbp"><h3>TOP 10</h3><div id="lbTab"><button class="n" data-m="a">ARCADE</button><button class="n" data-m="s">STORY</button></div><div id="lbSt">STAGE 1 CLEARS \u00b7 ALL TIME</div><div id="lbDay"><button class="n" id="lbPrev" aria-label="Previous day"><i></i></button><span id="lbDl"></span><button class="n" id="lbNext" aria-label="Next day"><i></i></button></div><div id="lbDots"></div><div id="lbKick" hidden></div><ol id="lbList"></ol><button class="n" id="lbX">CLOSE</button></div>';host.appendChild(lb);
+const lb=document.createElement('div');lb.className='lbov';lb.id='lb';lb.hidden=true;lb.innerHTML='<div class="lbp"><h3>TOP 10</h3><div id="lbTab"><button class="n" data-m="a">ARCADE</button><button class="n" data-m="s">STORY</button></div><div id="lbSt">STORY MODE \u00b7 ALL TIME</div><div id="lbDay"><button class="n" id="lbPrev" aria-label="Previous day"><i></i></button><span id="lbDl"></span><button class="n" id="lbNext" aria-label="Next day"><i></i></button></div><div id="lbDots"></div><div id="lbKick" hidden></div><ol id="lbList"></ol><button class="n" id="lbX">CLOSE</button></div>';host.appendChild(lb);
 const nm=document.createElement('div');nm.className='lbov';nm.id='nm';nm.hidden=true;nm.innerHTML='<div class="lbp"><h3>TOP 10 SCORE!</h3><div class="sub" id="nmSc"></div><div id="nmWho"></div><input id="nmIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="nmMsg"></div><button id="nmOk">SUBMIT</button><button class="n" id="nmNo">SKIP</button></div>';host.appendChild(nm);
 const fr=document.createElement('div');fr.className='lbov';fr.id='fr';fr.hidden=true;fr.innerHTML='<div class="lbp" id="frA"><h3>WHAT\'S YOUR TAG?</h3><div class="sub">IT SHOWS IN GAME AND ON THE TOP 10</div><input id="frIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR TAG"><div id="frMsg"></div><button id="frOk">LET\'S GO</button><button class="n" id="frNo" hidden>CANCEL</button><button id="frRst" hidden>RESET MY BEST SCORE</button></div><div class="lbp" id="frB" hidden><div class="sub" style="margin:0 0 1cqw">WELCOME TO THE GENG,</div><div id="frName"></div></div>';host.appendChild(fr);
 try{window.__tag=(localStorage.getItem('poton_tag')||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').trim().slice(0,12)}catch(_){window.__tag=''}
@@ -935,6 +935,11 @@ window.__lbStory=async function(e){const pr=top10S().catch(()=>null),tg=window._
  if(!tg){window.__oldS=await pr;fm('');nmStory(e);return}
  fm('SENDING...');try{await sendS(tg,e);fm('SAVED TO STORY TOP 10');showS((await pr)||[],Object.assign({name:tg},e))}catch(_){window.__oldS=await pr;fm("COULDN'T SEND");nmStory(e,1)}};
 window.__lbOpen=m=>openLB(null,null,m);
+/* story game over: open the story board and slide the player's best up to its place */
+window.__lbStoryGO=async function(sc){if(!E.hidden&&!lb.hidden)return;const tg=window.__tag;let L=null;try{L=await top10S()}catch(_){}if(E.hidden)return;
+ if(!L){openLB(null,null,'s');return}const i=tg?L.findIndex(r=>r.name===tg):-1;
+ if(i<0){await openLB(null,null,'s');const K=$q('#lbKick');K.innerHTML=tg?'CLEAR A STAGE TO GET ON THE BOARD!':'SET A TAG TO JOIN THE STORY TOP 10';K.hidden=false;return}
+ const me=L[i];await climb(L.filter((_,j)=>j!==i),me,'s');const K=$q('#lbKick');K.innerHTML='YOUR STORY BEST <b>'+(me.score|0)+'</b> IS <b>#'+(i+1)+'</b>';K.hidden=false};
 /* quiet send after each stage tally: no popup, returns rank text */
 window.__lbStoryQuiet=async function(e){const tg=window.__tag;if(!tg)return 'SET A TAG TO JOIN THE STORY TOP 10';
  await sendS(tg,e);try{const L=await top10S(),i=L.findIndex(r=>r.name===tg);const sv='SAVED '+(e.score|0)+((e.cont|0)?' (CONTINUE \u00d7'+e.cont+')':'');if(i>=0&&L[i].score===(e.score|0))return sv+' \u00b7 #'+(i+1)+' ON STORY TOP 10';if(i>=0)return sv+' \u00b7 YOUR BEST STAYS #'+(i+1)}catch(_){}return 'SAVED '+(e.score|0)+' TO STORY TOP 10'};
@@ -1477,11 +1482,11 @@ const _in=init;init=function(){const r=_in.apply(this,arguments);window.__dfo=0;
 const _eb=endBoss;endBoss=function(){const r=_eb.apply(this,arguments);if(window.__story){const S=load()||{},n=bossN;S.st=S.st||[];S.st[n-1]={t:CK/60,nh:!HIT,bs:BBS,bf:BBF,lv:Math.max(0,Math.min(5,lives))};S.tt=(S.tt||0)+CK/60;Object.assign(S,{stage:n+1,ch:ch,score:score(),pend:n,att:n+1,pb:n});save(S);CK=0;HIT=0;BBS=0;BBF=0;const B=window.__bbState&&window.__bbState();WBB=B&&B.st<2?1:0}return r};
 const _st=step;step=function(){if(window.__stPause)return;
  if(window.__story&&state==='play'){CK++;if(BO&&lives<PL)HIT=1;PL=lives}
- if(window.__story&&state==='play'&&!BO&&!window.deadF){const S=load();if(S&&S.pend&&S.pend<STAGES&&window.__bbLock){}else if(S&&S.pend){if(!WBB&&(S.pend>=STAGES?!(window.__evWait>0):!window.__bbLock&&!window.__chipWait)){const n=S.pend;res(n,1,()=>play(n,()=>{if(n>=STAGES)fin();else{const S2=load();if(S2){S2.pend=0;save(S2)}}}));return}}}
+ if(window.__story&&state==='play'&&!BO&&!window.deadF){const S=load();if(S&&S.pend&&S.pend<STAGES&&window.__bbLock){}else if(S&&S.pend){if((!WBB||S.pend===1)&&(S.pend>=STAGES?!(window.__evWait>0):!window.__bbLock&&!window.__chipWait)){const n=S.pend;res(n,1,()=>play(n,()=>{if(n>=STAGES)fin();else{const S2=load();if(S2){S2.pend=0;save(S2)}}}));return}}}
  return _st.apply(this,arguments)};
 const _fi=finish;finish=function(){$('#end').classList.toggle('sty',!!window.__story);if(!window.__story)return _fi.apply(this,arguments);
  const sc=score(),S=load(),n=S?Math.min(STAGES,S.stage):1,ob=best,lc=window.__lbCheck;if(S){S.tt=(S.tt||0)+CK/60;save(S)}CK=0;best=1e12;window.__lbCheck=null;try{_fi.apply(this,arguments)}finally{best=ob;window.__lbCheck=lc}
- const E=$('#end');E.classList.remove('rec');clearInterval(window.__cnt);$('#msg').innerHTML='STORY · STAGE 1.'+n+'<br>Score: '+sc+'<div id="gonear">CONTINUE = RETRY STAGE 1.'+n+' · FINAL SCORE −20%</div>'};
+ const E=$('#end');E.classList.remove('rec');clearInterval(window.__cnt);clearInterval(window.__goW);let gw=0;window.__goW=setInterval(()=>{if(E.hidden||!window.__story){clearInterval(window.__goW);return}if(E.classList.contains('wait')){gw=0;return}if(++gw<6)return;clearInterval(window.__goW);try{window.__lbStoryGO&&window.__lbStoryGO(sc)}catch(_){}},120);$('#msg').innerHTML='STORY · STAGE 1.'+n+'<br>Score: '+sc+'<div id="gonear">CONTINUE = RETRY STAGE 1.'+n+' · FINAL SCORE −20%</div>'};
 showModes();
 })();</script>
 <script id="klJs">(function(){
@@ -1705,4 +1710,39 @@ function eye(e){const im=SPR.b_eye,fl=SPR.b_flame;if(im&&im.complete&&im.natural
  g.restore()}
 const _dr=draw;draw=function(){apZ(1);_dr.apply(this,arguments);if(!EYES.length)return;try{g.save();WT();for(const e of EYES)eye(e);g.restore()}catch(_){}};
 })();</script>
-<script id="boneJs">window.__bone=function(g,x,y,a,k){g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);const sh=(c,o)=>{g.fillStyle=c;g.fillRect(-6-o,-1.7-o,12+2*o,3.4+2*o);for(const sx of[-6.5,6.5])for(const sy of[-2.2,2.2]){g.beginPath();g.arc(sx,sy,2.5+o,0,7);g.fill()}};sh('#2b241b',1.1);sh('#f4efe0',0);g.fillStyle='#cfc6ae';g.fillRect(-6,.6,12,1.1);g.restore()};</script></body></html>
+<script id="boneJs">window.__bone=function(g,x,y,a,k){g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);const sh=(c,o)=>{g.fillStyle=c;g.fillRect(-6-o,-1.7-o,12+2*o,3.4+2*o);for(const sx of[-6.5,6.5])for(const sy of[-2.2,2.2]){g.beginPath();g.arc(sx,sy,2.5+o,0,7);g.fill()}};sh('#2b241b',1.1);sh('#f4efe0',0);g.fillStyle='#cfc6ae';g.fillRect(-6,.6,12,1.1);g.restore()};</script><script id="ufoHelpJs">(function(){
+/* UFO support: during a boss fight, when Poton is down to 1 life, the UFO flies to the middle of the screen and beams down one power-up */
+let U=null,CD=0;
+const UY=22,W=86;
+function ufoImg(T){const f=SPR[['ufo','ufo2','ufo3','ufo4'][(T>>2)%4]];return f&&f.complete&&f.naturalWidth?f:(SPR.ufo&&SPR.ufo.complete&&SPR.ufo.naturalWidth?SPR.ufo:null)}
+function pos(u){const T=u.T;let x,y=UY,sp=0,a=0;
+ if(T<45){const e=1-Math.pow(1-T/45,3);x=-70+(u.tx+70)*e;sp=1-e}
+ else if(T<125){x=u.tx;y=UY+Math.sin(T*.12)*2}
+ else{const k=T-125;x=u.tx+k*2.4+k*k*.3;y=UY-k*.4;a=Math.min(.22,k*.02);sp=Math.min(1,k/10)}
+ return{x,y,sp,a}}
+const _in=init;init=function(){U=null;CD=0;return _in.apply(this,arguments)};
+const _st=step;step=function(){const r=_st.apply(this,arguments);
+ if(state!=='play'||window.__stPause)return r;
+ if(CD>0)CD--;
+ if(lives>1)CD=Math.min(CD,240);
+ if(!U&&CD<=0&&lives===1&&BO&&!(BO.dying>0)&&!window.deadF){
+  U={T:0,tx:VW/2,k:Math.random()<.5?'s':'f',d:0};
+  ft.push({x:cam+VW/2,y:78,life:110,m:110,s:'UFO SUPPORT!',c:'#5EC8FF',big:1});try{AU.sfx('launch')}catch(_){}}
+ if(U){U.T++;
+  if(U.T===85){drp.push({x:cam+U.tx,y:UY+18-(cyy|0),vy:.4,k:U.k});try{AU.sfx('coin')}catch(_){}}
+  if(U.T>=200){U=null;CD=1500}}
+ return r};
+const _dr=draw;draw=function(){const r=_dr.apply(this,arguments);if(!U)return r;const im=ufoImg(U.T);if(!im)return r;
+ const p=pos(U),h=W*im.naturalHeight/im.naturalWidth;
+ g.save();g.setTransform(HS,0,0,HS,0,TOPX*HS);
+ /* beam while hovering */
+ const bi=U.T<60?0:U.T<70?(U.T-60)/10:U.T<108?1:U.T<120?1-(U.T-108)/12:0;
+ if(bi>0){const by=p.y+h*.28,gy=206+(cyy|0),gr=g.createLinearGradient(0,by,0,gy);gr.addColorStop(0,'rgba(255,251,200,.55)');gr.addColorStop(1,'rgba(255,251,200,.08)');
+  g.globalAlpha=bi;g.fillStyle=gr;g.beginPath();g.moveTo(p.x-9,by);g.lineTo(p.x+9,by);g.lineTo(p.x+22,gy);g.lineTo(p.x-22,gy);g.closePath();g.fill();
+  g.fillStyle='#FFFBE0';for(let i=0;i<4;i++){const ly=gy-((U.T*1.8+i*30)%(gy-by));g.globalAlpha=.5*bi;g.fillRect(p.x-14+(i*9)%28,ly,1.6,9)}g.globalAlpha=1}
+ if(p.sp>.15){g.globalAlpha=.5*p.sp;g.fillStyle='#fff';for(let i=0;i<4;i++){const ly=p.y-10+i*7,ln=20+i%2*14;g.fillRect(U.T<125?p.x-W/2-ln-6:p.x-W/2-ln-6,ly,ln,2)}g.globalAlpha=1}
+ g.translate(p.x,p.y);g.rotate(p.a);g.drawImage(im,-W/2,-h/2,W,h);g.restore();return r};
+window.__ufoHelp=()=>U;
+})();</script>
+
+</body></html>
