@@ -1419,7 +1419,7 @@ M.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;t
  else if(a==='new'){window.__story=1;window.__stNew=1;M.hidden=true;try{localStorage.removeItem(SK)}catch(_){}}
  else if(a==='cont'){const S=load();if(!S)return;window.__story=1;window.__stNew=0;M.hidden=true;try{ch=S.ch|0}catch(_){}
   const go=()=>{$('#sel').hidden=true;startGame(0)};
-  if(S.pend){const n=S.pend;if(n>=STAGES)res(n,0,()=>play(n,fin));else res(n,0,()=>{const S2=load()||S;S2.pend=0;S2.att=0;save(S2);go();play(n)})}else go()}});
+  if(S.pend){const n=S.pend;if(n>=STAGES)res(n,0,()=>play(n,fin));else if(n===1&&S.sd)res(n,0,()=>{const S2=load()||S;S2.pend=0;S2.sd=0;S2.att=0;save(S2);go()});else res(n,0,()=>{const S2=load()||S;S2.pend=0;S2.att=0;save(S2);go();play(n)})}else go()}});
 /* back-to-menu on character select */
 const sel=document.getElementById('sel');if(sel){const mb=document.createElement('button');mb.id='selMenu';mb.type='button';mb.textContent='◀ MENU';mb.addEventListener('click',e=>{e.stopPropagation();try{AU.sfx('tap')}catch(_){}showModes()});sel.appendChild(mb)}
 /* ===== story scoring ===== */
@@ -1482,7 +1482,9 @@ const _in=init;init=function(){const r=_in.apply(this,arguments);window.__dfo=0;
 const _eb=endBoss;endBoss=function(){const r=_eb.apply(this,arguments);if(window.__story){const S=load()||{},n=bossN;S.st=S.st||[];S.st[n-1]={t:CK/60,nh:!HIT,bs:BBS,bf:BBF,lv:Math.max(0,Math.min(5,lives))};S.tt=(S.tt||0)+CK/60;Object.assign(S,{stage:n+1,ch:ch,score:score(),pend:n,att:n+1,pb:n});save(S);CK=0;HIT=0;BBS=0;BBF=0;const B=window.__bbState&&window.__bbState();WBB=B&&B.st<2?1:0}return r};
 const _st=step;step=function(){if(window.__stPause)return;
  if(window.__story&&state==='play'){CK++;if(BO&&lives<PL)HIT=1;PL=lives}
- if(window.__story&&state==='play'&&!BO&&!window.deadF){const S=load();if(S&&S.pend&&S.pend<STAGES&&window.__bbLock){}else if(S&&S.pend){if((!WBB||S.pend===1)&&(S.pend>=STAGES?!(window.__evWait>0):!window.__bbLock&&!window.__chipWait)){const n=S.pend;res(n,1,()=>play(n,()=>{if(n>=STAGES)fin();else{const S2=load();if(S2){S2.pend=0;save(S2)}}}));return}}}
+ if(window.__story&&state==='play'&&!BO&&!window.deadF){const S=load();if(S&&S.pend&&S.pend<STAGES&&window.__bbLock){}else if(S&&S.pend){const n=S.pend,rdy=n>=STAGES?!(window.__evWait>0):!window.__bbLock&&!window.__chipWait;
+  if(n===1&&!S.sd&&rdy){S.sd=1;save(S);play(1);return} /* 1.1: story right after the chip, tally after the billboard */
+  if(!WBB&&rdy&&(n!==1||S.sd)){if(n===1)res(1,1,()=>{const S2=load();if(S2){S2.pend=0;S2.sd=0;save(S2)}});else res(n,1,()=>play(n,()=>{if(n>=STAGES)fin();else{const S2=load();if(S2){S2.pend=0;save(S2)}}}));return}}}
  return _st.apply(this,arguments)};
 const _fi=finish;finish=function(){$('#end').classList.toggle('sty',!!window.__story);if(!window.__story)return _fi.apply(this,arguments);
  const sc=score(),S=load(),n=S?Math.min(STAGES,S.stage):1,ob=best,lc=window.__lbCheck;if(S){S.tt=(S.tt||0)+CK/60;save(S)}CK=0;best=1e12;window.__lbCheck=null;try{_fi.apply(this,arguments)}finally{best=ob;window.__lbCheck=lc}
@@ -1534,7 +1536,7 @@ const _st=step;step=function(){if(window.__stPause)return;if(window.__evWait>0)w
    if(T>50){SQ.hvy+=.2;SQ.hx+=SQ.hvx;SQ.hy+=SQ.hvy;SQ.hr+=.14;if(T%4===0&&T<200)fx.push({x:b.x+R(-14,14),y:b.y-30,vx:R(-.4,.4),vy:R(-1.6,-.6),life:22,m:22,c:'#5a5a66',r:R(2,4)})}
    if(T>=230){SQ.vy-=.1;SQ.oy+=SQ.vy;SQ.ox+=.5+(T-230)*.015}
    b.x=cam+VW-56+SQ.ox;b.y=120+SQ.oy;if(T>=440||b.y<-TOPX-150){SQ=null;quietEnd()}}}
- if(window.__story&&BO&&(bossN===1||bossN===2)&&!BO.__cs&&!(BO.dying>0)&&!BO.headOff&&BO.hp>0&&BO.hp<=BO.mx*.15){const b=BO;b.headOff=1;b.hoT=t;b.esc=175;b.esp=0;HD={x:b.x,y:b.y-40,vx:R(1.2,2),vy:-5.5,r:0};boom(b.x,b.y-30,26);xp(b.x,b.y-30);try{AU.sfx('xpl')}catch(_){}ft.push({x:b.x,y:b.y-74,life:90,m:90,s:'EVIL POTON!',c:'#B07CFF',big:1})}
+ if(window.__story&&BO&&(bossN===1||bossN===2)&&!BO.__cs&&!(BO.dying>0)&&!BO.headOff&&BO.hp>0&&BO.hp<=BO.mx*(bossN===1?.2:.15)){const b=BO;b.headOff=1;b.hoT=t;b.esc=175;b.esp=0;HD={x:b.x,y:b.y-40,vx:R(1.2,2),vy:-5.5,r:0};boom(b.x,b.y-30,26);xp(b.x,b.y-30);try{AU.sfx('xpl')}catch(_){}ft.push({x:b.x,y:b.y-74,life:90,m:90,s:'EVIL POTON!',c:'#B07CFF',big:1})}
  if(CH){const c=CH;c.t++;{const py=c.y;c.vy=Math.min(6,c.vy+.25);c.x+=c.vx;c.y+=c.vy;if(c.vy>0){for(const q of plats){if(q.inv||c.x<q.x-2||c.x>q.x+q.w+2||q.y<P.y+22)continue;const gy=q.y-4;if(py<=gy+1&&c.y>=gy){c.y=gy;const dir=P.x+9>c.x?1:-1,up=P.y+12<c.y-30?Math.min(9,Math.sqrt(2*.25*(c.y-P.y))+1.2):Math.max(3.4,Math.abs(c.vy)*.72);c.vy=-up;c.vx=dir*Math.min(2.2,Math.max(1.1,Math.abs(P.x+9-c.x)/40));try{if(c.t>30)AU.tap()}catch(_){}break}}}if(c.y>VH+20){c.x=P.x+9-P.face*30;c.y=P.y-60;c.vx=0;c.vy=0}const dx=P.x+9-c.x,dy=P.y+12-c.y,d=Math.hypot(dx,dy);if(d<13){CH=null;window.__chipWait=0;cur+=50;ft.push({x:P.x+9,y:P.y-10,life:70,m:70,s:'MEMORY CHIP!',c:'#5EC8FF',big:1});try{AU.sfx('coin')}catch(_){}for(let i=0;i<8;i++)fx.push({x:P.x+9,y:P.y+8,vx:R(-1.2,1.2),vy:R(-1.6,-.2),life:20,m:20,c:'#7CFFB0',r:R(1,2)})}}}
  if(HD){HD.vy+=.2;HD.x+=HD.vx;HD.y+=HD.vy;HD.r+=.14;if(HD.y>VH+90)HD=null}
  if(window.__story&&BO&&BO.headOff&&!BO.__cs&&!(BO.dying>0)){const b=BO;if(b.esp>0)b.esp--;if(--b.esc<=0){b.esc=130+R(0,50)|0;b.esp=14}
