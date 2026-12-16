@@ -826,11 +826,11 @@ dlg.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('b
 })();
 </script><script>
 (function(){
-const SB='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores',KEY='sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY',H={apikey:KEY};
+const SB='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/scores_override',KEY='sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY',H={apikey:KEY};
 const $q=q=>document.querySelector(q),E=$q('#end'),SEL=$q('#sel'),host=E.parentElement;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 _.\-]/g,'').replace(/\s+/g,' ').trim().slice(0,12);
-const TZ=8*36e5,DAY=864e5,MIN0=Date.UTC(2026,11,1);const day0=()=>{const d=new Date(Date.now()+TZ);d.setUTCHours(0,0,0,0);return d.getTime()};const minOff=()=>Math.max(-6,Math.min(0,Math.round((MIN0-day0())/DAY)));
+const TZ=8*36e5,DAY=864e5,MIN0=Date.UTC(2026,11,16);const day0=()=>{const d=new Date(Date.now()+TZ);d.setUTCHours(0,0,0,0);return d.getTime()};const minOff=()=>Math.max(-6,Math.min(0,Math.round((MIN0-day0())/DAY)));
 const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],WD=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 function dayLbl(o){const d=new Date(day0()+o*DAY);return (o===0?'TODAY':o===-1?'YESTERDAY':WD[d.getUTCDay()])+' \u00b7 '+d.getUTCDate()+' '+MON[d.getUTCMonth()]}
 async function top10(o){o=o|0;const a=day0()+o*DAY-TZ,b=a+DAY;const r=await fetch(SB+'?select=name,score,created_at&created_at=gte.'+encodeURIComponent(new Date(a).toISOString())+'&created_at=lt.'+encodeURIComponent(new Date(b).toISOString())+'&order=score.desc,created_at.asc&limit=500',{headers:H,cache:'no-store'});if(!r.ok)throw new Error(r.status);const rows=await r.json(),seen=new Set(),out=[];for(const x of rows){const n=clean(x.name)||'???';if(seen.has(n))continue;seen.add(n);out.push({name:n,score:x.score|0,created_at:x.created_at||''});if(out.length===10)break}return out}
@@ -897,9 +897,9 @@ setInterval(()=>{const show=(typeof state!=='undefined')&&!montUp()&&((state==='
 (function(){const E=document.getElementById('end'),R=document.documentElement;setInterval(()=>{const on=E&&!E.hidden&&!E.classList.contains('wait');if(R.classList.contains('fbBlink')!==on)R.classList.toggle('fbBlink',on)},200)})();
 </script><script>
 (function(){
-const API='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/rpc/launch_info',KEY='sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY';
+const API='https://tmnrayjigexskkruvjki.supabase.co/rest/v1/rpc/ov_launch_info',KEY='sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY';
 const E=document.getElementById('end'),SEL=document.getElementById('sel'),MO=document.getElementById('mont'),host=E.parentElement;
-const L=document.createElement('div');L.id='lock';L.hidden=true;L.innerHTML='<div class="lt">ILLEGAL PLAYGROUND 2026</div><div class="lh">POTON <span>X</span> SPRAYGROUND</div><div class="ll" id="lockL">LAUNCHING IN</div><div id="lockC">--:--:--</div><div id="lockW"></div><div id="lockF" hidden><div class="fl">FUNDED BY</div><div class="fr" id="lockFr"></div><div class="tap">TAP A LOGO TO VISIT</div></div><canvas id="lockCv"></canvas><div class="dh">DRAW WHILE YOU WAIT</div><div id="lockSw"></div>';host.appendChild(L);
+const L=document.createElement('div');L.id='lock';L.hidden=true;L.innerHTML='<div class="lt">EARLY ACCESS</div><div class="lh">POTON <span>OVERRIDE</span></div><div class="ll" id="lockL">LAUNCHING IN</div><div id="lockC">--:--:--</div><div id="lockW"></div><div id="lockF" hidden><div class="fl">FUNDED BY</div><div class="fr" id="lockFr"></div><div class="tap">TAP A LOGO TO VISIT</div></div><canvas id="lockCv"></canvas><div class="dh">DRAW WHILE YOU WAIT</div><div id="lockSw"></div>';host.appendChild(L);
 (function(){const cv=L.querySelector('#lockCv'),g=cv.getContext('2d'),SW=L.querySelector('#lockSw');const COLS=['#FFE45C','#E7893A','#FF4FA3','#3FD0FF','#7CFF6B','#FFFFFF'];let col=COLS[0],dpr=1,W=0,H=0,last=null,down=false,acc={},drips=[],raf=0;
 COLS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','Colour '+(i+1));if(!i)b.classList.add('on');b.addEventListener('pointerdown',e=>{e.stopPropagation();col=c;SW.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});SW.appendChild(b)});
 const cl=document.createElement('button');cl.type='button';cl.className='clr';cl.textContent='CLEAR';cl.addEventListener('pointerdown',e=>{e.stopPropagation();g.clearRect(0,0,cv.width,cv.height);drips=[];acc={}});SW.appendChild(cl);
@@ -939,18 +939,18 @@ const rid=()=>{try{return crypto.randomUUID()}catch(_){return Date.now().toStrin
 let dev='';try{dev=localStorage.getItem('poton_dev')||'';if(!dev){dev=rid();localStorage.setItem('poton_dev',dev)}}catch(_){dev=rid()}
 const sid=rid();
 const call=(fn,body)=>fetch(RPC+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}).then(r=>r.ok?r.text():null).then(t=>{try{return t?JSON.parse(t):null}catch(_){return null}}).catch(()=>null);
-const ping=()=>{if(document.visibilityState==='visible')call('ping',{p_sid:sid})};
+const ping=()=>{if(document.visibilityState==='visible')call('ov_ping',{p_sid:sid})};
 ping();setInterval(ping,30000);document.addEventListener('visibilitychange',ping);
 let pid=null,t0=0,done=true;
 let src='';try{src=sessionStorage.getItem('poton_src')||''}catch(_){}
 if(!src){const cl=v=>String(v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);let q='';try{q=cl(new URLSearchParams(location.search).get('src'))}catch(_){}
  const ua=navigator.userAgent||'',rf=document.referrer||'';src=q||(/Instagram/i.test(ua)?'ig':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'fb':/TikTok|musical_ly|BytedanceWebview/i.test(ua)?'tiktok':/instagram\./i.test(rf)?'ig':/facebook\.|fb\.com/i.test(rf)?'fb':/(t\.co|twitter\.|x\.com)/i.test(rf)?'x':/google\./i.test(rf)?'search':(rf&&!/github\.io/i.test(rf))?'web':'direct');try{sessionStorage.setItem('poton_src',src)}catch(_){}}
 function begin(){pid=null;done=false;t0=performance.now();const b={p_dev:dev,p_tag:window.__tag||'',p_poton:(typeof ch==='number'?ch:0)};
- fetch(RPC+'log_play',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_src:src},b)),keepalive:true}).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{try{return t?JSON.parse(t):null}catch(_){return null}}).catch(()=>call('log_play',b))
- .then(id=>{pid=(typeof id==='number')?id:null;if(done&&pid&&window.__playEndPending){call('finish_play',window.__playEndPending(pid));window.__playEndPending=null}})}
+ fetch(RPC+'ov_log_play',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_src:src},b)),keepalive:true}).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{try{return t?JSON.parse(t):null}catch(_){return null}}).catch(()=>call('ov_log_play',b))
+ .then(id=>{pid=(typeof id==='number')?id:null;if(done&&pid&&window.__playEndPending){call('ov_finish_play',window.__playEndPending(pid));window.__playEndPending=null}})}
 if(typeof startGame==='function'){const _sg=startGame;startGame=function(k){const r=_sg.apply(this,arguments);begin();return r}}
 {const ag=document.getElementById('again');if(ag)ag.addEventListener('click',()=>{if(!done)window.__logEnd&&window.__logEnd(0);begin()})}
-window.__logEnd=function(sc){if(done)return;done=true;const secs=Math.round((performance.now()-t0)/1000);const body=id=>({p_id:id,p_score:sc|0,p_secs:secs});if(pid)call('finish_play',body(pid));else window.__playEndPending=body};
+window.__logEnd=function(sc){if(done)return;done=true;const secs=Math.round((performance.now()-t0)/1000);const body=id=>({p_id:id,p_score:sc|0,p_secs:secs});if(pid)call('ov_finish_play',body(pid));else window.__playEndPending=body};
 })();
 </script><script>
 (function(){
@@ -1184,15 +1184,15 @@ addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});})();</script
 @keyframes evs{to{transform:translateX(-50%)}}
 </style>
 <div id="evbar" role="marquee" aria-label="Announcement"><div class="ic"><svg viewBox="0 0 18 12" shape-rendering="crispEdges" aria-hidden="true"><rect class="d" x="1" y="4" width="2" height="4"/><rect class="a" x="3" y="4" width="1" height="4"/><rect class="h" x="3" y="4" width="1" height="1"/><rect class="a" x="4" y="3" width="1" height="6"/><rect class="h" x="4" y="3" width="1" height="1"/><rect class="a" x="5" y="3" width="1" height="6"/><rect class="h" x="5" y="3" width="1" height="1"/><rect class="a" x="6" y="2" width="1" height="8"/><rect class="h" x="6" y="2" width="1" height="1"/><rect class="a" x="7" y="1" width="1" height="10"/><rect class="h" x="7" y="1" width="1" height="1"/><rect class="a" x="8" y="1" width="1" height="10"/><rect class="h" x="8" y="1" width="1" height="1"/><rect class="a" x="9" y="0" width="1" height="12"/><rect class="h" x="9" y="0" width="1" height="1"/><rect class="a" x="10" y="0" width="1" height="12"/><rect class="h" x="10" y="0" width="1" height="1"/><rect class="a" x="11" y="0" width="1" height="12"/><rect class="h2" x="11" y="0" width="1" height="12"/><rect class="b" x="5" y="9" width="2" height="3"/><rect class="w" x="13" y="5" width="1" height="2"/><rect class="w2" x="14" y="3" width="1" height="1"/><rect class="w2" x="15" y="4" width="1" height="4"/><rect class="w2" x="14" y="8" width="1" height="1"/><rect class="w3" x="16" y="1" width="1" height="1"/><rect class="w3" x="17" y="2" width="1" height="8"/><rect class="w3" x="16" y="10" width="1" height="1"/></svg></div><div class="vp"><div class="tk"></div></div></div>
-<script>(function(){const DEF='**SPRAYGROUND EXHIBITION 2026** · 1–13 DEC · LOKALIC ★ GAME ONLINE UNTIL **13 DEC 2026**',bar=document.getElementById('evbar'),tk=bar.querySelector('.tk');
+<script>(function(){const DEF='**POTON OVERRIDE THE GAME** · EARLY ACCESS ★ FOLLOW **@POTON_OVERRIDE** FOR UPDATES',bar=document.getElementById('evbar'),tk=bar.querySelector('.tk');
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function show(t){if(t==null)t=DEF;t=String(t).trim();if(!t){bar.hidden=true;return}bar.hidden=false;
  const h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/★/g,'<i>★</i>');
  const one='<span>&nbsp;&nbsp;&nbsp;'+h+'&nbsp;&nbsp;&nbsp;<i>★</i></span>';tk.innerHTML=one+one;
  bar.setAttribute('aria-label','Announcement: '+t.replace(/\*\*/g,''));
  tk.style.setProperty('--dur',Math.max(12,t.length*.32)+'s')}
-let c=null;try{c=localStorage.getItem('poton_ann')}catch(_){}show(c);
-async function load(){try{const r=await fetch('https://tmnrayjigexskkruvjki.supabase.co/rest/v1/rpc/launch_info',{method:'POST',headers:{apikey:'sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY','Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!('announce' in j))return;const t=j.announce==null?null:j.announce;if(t!==c){c=t;try{if(t==null)localStorage.removeItem('poton_ann');else localStorage.setItem('poton_ann',t)}catch(_){}show(t)}}catch(_){}}
+let c=null;try{c=localStorage.getItem('poton_ov_ann')}catch(_){}show(c);
+async function load(){try{const r=await fetch('https://tmnrayjigexskkruvjki.supabase.co/rest/v1/rpc/ov_launch_info',{method:'POST',headers:{apikey:'sb_publishable_m3sf5L_1qLCZ_Whru7o8kQ_uWZLv6kY','Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!('announce' in j))return;const t=j.announce==null?null:j.announce;if(t!==c){c=t;try{if(t==null)localStorage.removeItem('poton_ov_ann');else localStorage.setItem('poton_ov_ann',t)}catch(_){}show(t)}}catch(_){}}
 load();setInterval(load,120000);})();</script>
 <script>(function(){
 function hit(it,p){return it.x+8>p.x-2&&it.x-8<p.x+p.w+2&&it.y+10>p.y-2&&it.y-10<p.y+20}
